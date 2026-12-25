@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0d12">
+  <title>SmartFinance — Personal Finance</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #121620;
+      --panel-2: #171d29;
+      --line: rgba(255,255,255,.08);
+      --text: #f4f6fb;
+      --muted: #8993a5;
+      --gold: #d8b56d;
+      --gold-soft: rgba(216,181,109,.13);
+      --green: #54c79a;
+      --red: #f07878;
+      --blue: #82a9ff;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(ellipse at 15% 0%, rgba(216,181,109,.09), transparent 32%), var(--bg);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1200px, calc(100% - 36px)); margin: 0 auto; padding: 30px 0 54px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:32px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark {
+      width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+      color:#17130b; font-weight:900; font-size:20px;
+      background:linear-gradient(145deg,#f2d99b,#b98d43); box-shadow:0 8px 28px rgba(216,181,109,.18);
+    }
+    .brand-name { font-weight:750; letter-spacing:.2px; font-size:18px; }
+    .brand-sub { color:var(--muted); font-size:11px; margin-top:2px; letter-spacing:1.5px; text-transform:uppercase; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .date-chip { color:var(--muted); font-size:13px; padding:10px 13px; border:1px solid var(--line); border-radius:999px; }
+    .btn {
+      border:0; border-radius:12px; padding:11px 16px; font-weight:700; transition:.2s;
+      background:linear-gradient(135deg,#f0d394,#c49a50); color:#1a160e;
+    }
+    .btn:hover { transform:translateY(-1px); filter:brightness(1.06); }
+    .btn.secondary { background:var(--panel-2); color:var(--text); border:1px solid var(--line); }
+    .eyebrow { color:var(--gold); font-size:11px; text-transform:uppercase; letter-spacing:2px; font-weight:750; }
+    h1 { font-size:clamp(26px,4vw,36px); margin:8px 0 7px; letter-spacing:-1.1px; }
+    .intro { color:var(--muted); margin:0; font-size:14px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:28px 0 14px; }
+    .section-head h2 { font-size:17px; margin:0; letter-spacing:-.3px; }
+    .section-head p { color:var(--muted); font-size:12px; margin:5px 0 0; }
+    .grid { display:grid; gap:16px; }
+    .balance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:24px; }
+    .card {
+      background:linear-gradient(145deg,rgba(23,29,41,.98),rgba(17,22,31,.98));
+      border:1px solid var(--line); border-radius:var(--radius); padding:20px;
+      box-shadow:0 14px 40px rgba(0,0,0,.12);
+    }
+    .balance-card { position:relative; overflow:hidden; min-height:154px; }
+    .balance-card:after { content:""; position:absolute; width:160px; height:160px; border-radius:50%; right:-58px; top:-70px; background:var(--gold-soft); }
+    .balance-top { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; }
+    .currency-label { color:var(--muted); font-size:13px; }
+    .currency-icon { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; color:var(--gold); background:var(--gold-soft); font-weight:800; }
+    .balance-value { font-size:clamp(25px,4vw,32px); font-weight:750; letter-spacing:-1px; margin:17px 0 5px; position:relative; z-index:1; }
+    .balance-note { color:var(--muted); font-size:12px; position:relative; z-index:1; }
+    .overview-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .metric-label { color:var(--muted); font-size:12px; }
+    .metric-value { font-size:22px; font-weight:750; margin-top:10px; letter-spacing:-.5px; }
+    .metric-foot { color:var(--muted); font-size:11px; margin-top:5px; }
+    .positive { color:var(--green); } .negative { color:var(--red); }
+    .content-grid { grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr); align-items:start; }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    .filter {
+      border:1px solid var(--line); color:var(--muted); background:transparent;
+      padding:8px 11px; border-radius:10px; font-size:12px;
+    }
+    .filter.active { color:var(--gold); border-color:rgba(216,181,109,.42); background:var(--gold-soft); }
+    .transactions { padding:4px 0 0; }
+    .transaction {
+      display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line);
+    }
+    .transaction:last-child { border-bottom:0; }
+    .tx-icon { width:39px; height:39px; border-radius:13px; display:grid; place-items:center; background:var(--panel-2); font-size:16px; flex-shrink:0; }
+    .tx-main { min-width:0; flex:1; }
+    .tx-title { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tx-meta { color:var(--muted); font-size:11px; margin-top:4px; }
+    .tx-right { text-align:right; }
+    .tx-amount { font-size:13px; font-weight:750; white-space:nowrap; }
+    .tx-currency { font-size:10px; color:var(--muted); margin-top:4px; }
+    .delete-btn { border:0; background:transparent; color:#778196; padding:6px; margin-left:4px; font-size:15px; }
+    .delete-btn:hover { color:var(--red); }
+    .empty { color:var(--muted); text-align:center; padding:34px 12px; font-size:13px; }
+    .goal-card { margin-bottom:16px; }
+    .goal-top { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .goal-name { font-weight:700; font-size:14px; }
+    .goal-currency { color:var(--gold); font-size:11px; background:var(--gold-soft); padding:5px 8px; border-radius:8px; }
+    .goal-amount { font-size:23px; font-weight:750; margin:18px 0 5px; }
+    .goal-caption { color:var(--muted); font-size:11px; }
+    .progress { height:7px; background:#252c39; border-radius:99px; overflow:hidden; margin:14px 0 9px; }
+    .progress > div { height:100%; background:linear-gradient(90deg,#b98d43,#f0d394); border-radius:99px; width:0%; transition:width .3s; }
+    .goal-bottom { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; }
+    .goal-edit { margin-top:14px; display:flex; gap:8px; }
+    .goal-edit input { min-width:0; width:100%; }
+    .field, input, select {
+      width:100%; background:#0d1119; border:1px solid var(--line); color:var(--text);
+      border-radius:10px; padding:11px 12px; outline:none;
+    }
+    input:focus, select:focus { border-color:rgba(216,181,109,.65); }
+    input::placeholder { color:#687386; }
+    .goal-edit .btn { padding:10px 12px; white-space:nowrap; font-size:12px; }
+    .quick-tip { color:var(--muted); font-size:12px; line-height:1.6; }
+    .quick-tip strong { color:var(--gold); }
+    .footer { text-align:center; color:#626c7d; font-size:11px; margin-top:32px; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:10; padding:18px; align-items:center; justify-content:center; }
+    .modal-backdrop.show { display:flex; }
+    .modal { width:min(460px,100%); background:#151b26; border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:0 25px 90px rgba(0,0,0,.45); }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .modal-head h3 { margin:0; font-size:18px; }
+    .close { background:transparent; border:0; color:var(--muted); font-size:22px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-group { margin-bottom:13px; }
+    .form-group label { display:block; color:var(--muted); font-size:11px; margin:0 0 7px; }
+    .form-group.full { grid-column:1/-1; }
+    .submit-row { display:flex; gap:9px; margin-top:7px; }
+    .submit-row button { flex:1; }
+    .notice { color:var(--muted); font-size:11px; line-height:1.5; margin-top:15px; }
+    @media (max-width:760px) {
+      .shell { width:min(100% - 24px,600px); padding-top:20px; }
+      .topbar { align-items:flex-start; margin-bottom:25px; }
+      .date-chip { display:none; }
+      .balance-grid { gap:10px; }
+      .card { padding:16px; border-radius:15px; }
+      .overview-grid { grid-template-columns:1fr 1fr; }
+      .overview-grid .card:last-child { grid-column:1/-1; }
+      .content-grid { grid-template-columns:1fr; }
+      .section-head { align-items:start; flex-direction:column; }
+      .toolbar { width:100%; }
+      .filter { flex:1; }
+      .top-actions .btn { padding:10px 12px; font-size:12px; }
+    }
+    @media (max-width:390px) {
+      .brand-name { font-size:16px; }
+      .balance-value { font-size:22px; }
+      .balance-card { padding:14px; }
+      .form-grid { grid-template-columns:1fr; }
+      .form-group.full { grid-column:auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><div class="brand-name">SmartFinance</div><div class="brand-sub">Your money, in focus</div></div>
+      </div>
+      <div class="top-actions">
+        <div class="date-chip" id="todayLabel"></div>
+        <button class="btn" id="openModal">＋ Add transaction</button>
+      </div>
+    </header>
+
+    <section>
+      <div class="eyebrow">Personal finance overview</div>
+      <h1>Good money habits start here.</h1>
+      <p class="intro">A clear view of your income, spending and savings.</p>
+    </section>
+
+    <section class="grid balance-grid" aria-label="Balances">
+      <article class="card balance-card">
+        <div class="balance-top"><span class="currency-label">Nigerian Naira balance</span><span class="currency-icon">₦</span></div>
+        <div class="balance-value" id="ngnBalance">₦0.00</div>
+        <div class="balance-note">Income minus expenses · NGN</div>
+      </article>
+      <article class="card balance-card">
+        <div class="balance-top"><span class="currency-label">US Dollar balance</span><span class="currency-icon">$</span></div>
+        <div class="balance-value" id="usdBalance">$0.00</div>
+        <div class="balance-note">Income minus expenses · USD</div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <div><h2>This month at a glance</h2><p id="monthLabel">Your monthly activity</p></div>
+    </div>
+    <section class="grid overview-grid">
+      <article class="card"><div class="metric-label">NGN income</div><div class="metric-value positive" id="ngnIncome">₦0.00</div><div class="metric-foot">Money received this month</div></article>
+      <article class="card"><div class="metric-label">NGN expenses</div><div class="metric-value negative" id="ngnExpense">₦0.00</div><div class="metric-foot">Money spent this month</div></article>
+      <article class="card"><div class="metric-label">USD income / expenses</div><div class="metric-value" id="usdMonthSummary">$0 / $0</div><div class="metric-foot">Received / spent this month</div></article>
+    </section>
+
+    <div class="section-head">
+      <div><h2>Your activity</h2><p>Review and manage your latest transactions.</p></div>
+      <div class="toolbar" role="group" aria-label="Filter transactions">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="NGN">NGN</button>
+        <button class="filter" data-filter="USD">USD</button>
+      </div>
+    </div>
+
+    <section class="grid content-grid">
+      <article class="card">
+        <div class="transactions" id="transactionList"><div class="empty">No transactions yet. Add your first income or expense to get started.</div></div>
+      </article>
+      <aside>
+        <article class="card goal-card">
+          <div class="goal-top"><div class="goal-name">Savings goal</div><span class="goal-currency" id="goalCurrencyLabel">NGN</span></div>
+          <div class="goal-amount" id="goalSaved">₦0.00 saved</div>
+          <div class="goal-caption" id="goalTargetCaption">Set a target and track your progress.</div>
+          <div class="progress"><div id="goalProgress"></div></div>
+          <div class="goal-bottom"><span id="goalPercent">0% complete</span><span id="goalRemaining">₦0 remaining</span></div>
+          <div class="goal-edit">
+            <input id="goalTargetInput" type="number" min="0" step="0.01" placeholder="Target amount" aria-label="Savings target amount">
+            <button class="btn" id="saveGoal">Set goal</button>
+          </div>
+          <div style="margin-top:10px">
+            <select id="goalCurrency" aria-label="Savings goal currency"><option value="NGN">NGN (₦)</option><option value="USD">USD ($)</option></select>
+          </div>
+        </article>
+        <article class="card">
+          <div class="eyebrow">A smart money note</div>
+          <p class="quick-tip">Small, consistent steps make a difference. Record transactions regularly to understand where your money goes. <strong>Clarity creates control.</strong></p>
+        </article>
+      </aside>
+    </section>
+    <div class="footer">SMARTFINANCE · A personal finance companion · Your data stays in this browser</div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modalTitle">Add transaction</h3><button class="close" id="closeModal" aria-label="Close">×</button></div>
+      <form id="transactionForm">
+        <div class="form-grid">
+          <div class="form-group"><label for="type">Transaction type</label><select id="type" required><option value="income">Income</option><option value="expense">Expense</option></select></div>
+          <div class="form-group"><label for="currency">Currency</label><select id="currency" required><option value="NGN">NGN — Naira</option><option value="USD">USD — US Dollar</option></select></div>
+          <div class="form-group full"><label for="description">Description</label><input id="description" maxlength="60" placeholder="e.g. Salary, groceries, transport" required></div>
+          <div class="form-group"><label for="amount">Amount</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+          <div class="form-group"><label for="category">Category</label><select id="category"><option>Salary</option><option>Business</option><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Health</option><option>Education</option><option>Other</option></select></div>
+          <div class="form-group full"><label for="date">Date</label><input id="date" type="date" required></div>
+        </div>
+        <div class="submit-row"><button type="button" class="btn secondary" id="cancelModal">Cancel</button><button type="submit" class="btn">Save transaction</button></div>
+      </form>
+      <p class="notice">This prototype stores entries locally in this browser. It does not connect to a bank or sync between devices.</p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "smartfinance.transactions.v1";
+    const GOAL_KEY = "smartfinance.goal.v1";
+    let transactions = loadTransactions();
+    let activeFilter = "all";
+    let goal = loadGoal();
+
+    function loadTransactions() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function loadGoal() {
+      try { return JSON.parse(localStorage.getItem(GOAL_KEY) || '{"target":0,"currency":"NGN","saved":0}'); }
+      catch { return { target:0, currency:"NGN", saved:0 }; }
+    }
+    function saveTransactions() { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); }
+    function saveGoalData() { localStorage.setItem(GOAL_KEY, JSON.stringify(goal)); }
+    function money(value, currency) {
+      const symbol = currency === "USD" ? "$" : "₦";
+      return symbol + Number(value || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+    }
+    function sum(items, currency, type) {
+      return items.filter(t => t.currency === currency && (!type || t.type === type))
+        .reduce((total,t) => total + Number(t.amount), 0);
+    }
+    function currentMonthItems() {
+      const now = new Date();
+      return transactions.filter(t => {
+        const d = new Date(t.date + "T12:00:00");
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+    }
+    function render() {
+      const ngnBalance = sum(transactions,"NGN","income") - sum(transactions,"NGN","expense");
+      const usdBalance = sum(transactions,"USD","income") - sum(transactions,"USD","expense");
+      document.getElementById("ngnBalance").textContent = money(ngnBalance,"NGN");
+      document.getElementById("usdBalance").textContent = money(usdBalance,"USD");
+
+      const monthItems = currentMonthItems();
+      document.getElementById("ngnIncome").textContent = money(sum(monthItems,"NGN","income"),"NGN");
+      document.getElementById("ngnExpense").textContent = money(sum(monthItems,"NGN","expense"),"NGN");
+      document.getElementById("usdMonthSummary").textContent =
+        money(sum(monthItems,"USD","income"),"USD") + " / " + money(sum(monthItems,"USD","expense"),"USD");
+      document.getElementById("monthLabel").textContent =
+        new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"}) + " activity";
+
+      renderTransactions();
+      renderGoal();
+    }
+    function renderTransactions() {
+      const list = document.getElementById("transactionList");
+      const filtered = [...transactions]
+        .filter(t => activeFilter === "all" || t.currency === activeFilter)
+        .sort((a,b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">No transactions to show. Add your first income or expense to get started.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(t => {
+        const icon = t.type === "income" ? "↙" : "↗";
+        const amountClass = t.type === "income" ? "positive" : "negative";
+        const sign = t.type === "income" ? "+" : "−";
+        const safeDescription = escapeHTML(t.description);
+        return `<div class="transaction">
+          <div class="tx-icon">${icon}</div>
+          <div class="tx-main"><div class="tx-title">${safeDescription}</div>
+          <div class="tx-meta">${escapeHTML(t.category)} · ${formatDate(t.date)}</div></div>
+          <div class="tx-right"><div class="tx-amount ${amountClass}">${sign}${money(t.amount,t.currency)}</div>
+          <div class="tx-currency">${t.currency}</div></div>
+          <button class="delete-btn" data-delete="${t.id}" aria-label="Delete ${safeDescription}" title="Delete transaction">×</button>
+        </div>`;
+      }).join("");
+    }
+    function renderGoal() {
+      const currency = goal.currency || "NGN";
+      const target = Number(goal.target || 0);
+      const saved = Number(goal.saved || 0);
+      const percent = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
+      document.getElementById("goalCurrencyLabel").textContent = currency;
+      document.getElementById("goalSaved").textContent = money(saved,currency) + " saved";
+      document.getElementById("goalTargetCaption").textContent = target > 0 ? "Your target is " + money(target,currency) : "Set a target and track your progress.";
+      document.getElementById("goalProgress").style.width = percent + "%";
+      document.getElementById("goalPercent").textContent = percent + "% complete";
+      document.getElementById("goalRemaining").textContent = money(Math.max(0,target-saved),currency) + " remaining";
+      document.getEl
